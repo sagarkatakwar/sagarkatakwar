@@ -29,11 +29,11 @@ An ESP32 plant sensor with a web dashboard that warns about overwatering and too
 
 <a href="https://sagarkatakwar.github.io/soil-light-monitor/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-live-dark.svg"><img src="assets/button-live-light.svg" height="40" alt="Open live dashboard"></picture></a> <a href="https://github.com/sagarkatakwar/soil-light-monitor"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-code-dark.svg"><img src="assets/button-code-light.svg" height="40" alt="View code"></picture></a>
 
-### London weather models
+### London temperature forecast
 
-<a href="https://sagarkatakwar.github.io/london-weather-prediction/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-weather-dark.svg"><img src="assets/panel-weather-light.svg" width="100%" alt="Weekly mean temperature in London through 2021, and the average error of five models. Random forest is lowest at 3.83 degrees."></picture></a>
+<a href="https://sagarkatakwar.github.io/london-weather-prediction/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-weather-dark.svg"><img src="assets/panel-weather-light.svg" width="100%" alt="The model's error grows from 0.65 degrees at 3 hours ahead to 2.38 at 5 days. One day ahead it is off by 1.71 degrees, less than three simple rules."></picture></a>
 
-Four models that estimate temperature from weather data. The best is off by about 4 °C, and barely beats guessing the average on weeks it hasn't seen. Also a team hackathon project.
+A small model that predicts the temperature up to 5 days ahead. For tomorrow it is off by 1.71 °C on average, and it clearly beats simple rules for almost three days. Tested on two years it never saw. It grew out of a team hackathon project.
 
 <a href="https://sagarkatakwar.github.io/london-weather-prediction/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-results-dark.svg"><img src="assets/button-results-light.svg" height="40" alt="View results"></picture></a> <a href="https://github.com/sagarkatakwar/london-weather-prediction"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-code-dark.svg"><img src="assets/button-code-light.svg" height="40" alt="View code"></picture></a>
 
