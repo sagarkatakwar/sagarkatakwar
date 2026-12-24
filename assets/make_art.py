@@ -341,7 +341,7 @@ IMAGES = {
     "tile-soil": tile("Soil and light", "Warns about too much water", "Open live demo", plant_icon),
     "banner": small_banner, "tools": tools_path,
     "button-live": button("Open live dashboard", 208, True), "button-demo": button("Open live demo", 170, True), "button-results": button("View results", 146, True),
-    "button-code": button("View code", 130, False), "button-linkedin": button("LinkedIn", 118, False),
+    "button-portfolio": button("Portfolio", 122, True), "button-code": button("View code", 130, False), "button-linkedin": button("LinkedIn", 118, False),
 }
 
 if __name__ == "__main__":
