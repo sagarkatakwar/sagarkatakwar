@@ -1,4 +1,4 @@
-"""Draws the images for my profile and project READMEs, in dark and light.
+"""Draws the images for my profile README, in dark and light.
 
 Animation is CSS only, because GitHub does not run JavaScript in images.
 Usage: python make_art.py
@@ -25,7 +25,6 @@ def poly(points):
     return "M" + "L".join(f"{x:g} {y:g}" for x, y in points)
 
 
-# ------------------------------------------------------------------- banner
 # Letters drawn like PCB traces: 45 degree corners, round ends, one line width.
 GLYPH = {  # (strokes, x of the pad where the bus connects)
     "S": ([[(64, 16), (48, 0), (16, 0), (0, 16), (0, 34), (16, 50), (48, 50), (64, 66), (64, 84), (48, 100), (16, 100), (0, 84)]], 32),
@@ -148,270 +147,11 @@ class Art:
             x += (88 - 2 * slim - (28 if ch == " " else 0)) * s
         self.b.append(f'<path class="i" style="stroke-width:{11 * s:.1f}" d="{d}"/>')
 
-    def board(self):
-        """Card outline: a PCB edge with four mounting holes."""
-        w, h, c = self.w - 3, self.h - 3, 22
-        self.line([(3 + c, 3), (w - c, 3), (w, 3 + c), (w, h - c), (w - c, h), (3 + c, h), (3, h - c), (3, 3 + c), (3 + c, 3)], "m")
-        for x in (22, self.w - 22):
-            for y in (22, self.h - 22):
-                self.dot(x, y, 6, "m")
-
     def out(self, name, desc):
         return svg(self.w, self.h, self.css, "".join(self.b), name, desc)
 
-    # --- drawings, (x, y) is the top left corner
-    def plant(self, x, y):
-        q = lambda pts: [(x + a, y + b) for a, b in pts]
-        self.line(q([(0, 70), (8, 128), (20, 140), (80, 140), (92, 128), (100, 70)]))
-        self.line(q([(-6, 70), (106, 70)]))
-        self.line(q([(38, 70), (38, 10)]))
-        self.line(q([(38, 48), (22, 48), (4, 30), (4, 22), (20, 22), (38, 40)]))
-        self.line(q([(38, 26), (52, 26), (68, 10), (68, 2), (54, 2), (38, 18)]))
-        self.line(q([(62, 40), (92, 40), (92, 56), (62, 56), (62, 40)]), "a")
-        self.line(q([(69, 56), (69, 108)]), "a")
-        self.line(q([(85, 56), (85, 108)]), "a")
 
-    def ldr(self, x, y):
-        self.dot(x, y, 21, "a")
-        self.line([(x - 13, y), (x - 8, y), (x - 8, y - 9), (x, y - 9), (x, y + 9), (x + 8, y + 9), (x + 8, y), (x + 13, y)], "a")
-        for d in (0, 16):
-            self.line([(x - 40 + d, y - 36), (x - 29 + d, y - 25)], "i")
-
-    def chip(self, x, y, s, label):
-        self.line([(x + 10, y), (x + s, y), (x + s, y + s), (x, y + s), (x, y + 10), (x + 10, y)])
-        for k in (0.22, 0.5, 0.78):
-            self.line([(x - 13, y + k * s), (x, y + k * s)])
-            self.line([(x + s, y + k * s), (x + s + 13, y + k * s)])
-        self.words(label, x + s / 2, y + s / 2 + 8, 23, weight=700)
-
-    def chart(self, x, y, w, h):
-        self.line([(x, y), (x, y + h), (x + w, y + h)])
-        pts = [(x + 12 + k * (w - 16), y + h * v) for k, v in
-               ((0, .52), (.12, .60), (.22, .68), (.30, .76), (.36, .22), (.50, .32), (.62, .42), (.74, .52), (.84, .62), (.90, .20), (1, .28))]
-        L = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
-        self.css += f"@keyframes c{{0%{{stroke-dashoffset:{L:.0f}}}55%,92%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}"
-        self.b.append(f'<path class="a" style="stroke-dasharray:{L:.0f};animation:c 8s linear infinite" d="{poly(pts)}"/>')
-
-    def cloud(self, x, y):
-        self.line([(x + a, y + b) for a, b in ((18, 70), (0, 52), (0, 38), (16, 22), (32, 22), (48, 4), (76, 4), (96, 24), (112, 24), (126, 38), (126, 54), (110, 70), (18, 70))])
-
-    def wind(self, x, y):
-        self.line([(x, y - 9), (x + 26, y - 9), (x + 36, y - 19), (x + 28, y - 27)], "a")
-        self.line([(x, y + 3), (x + 42, y + 3)], "a")
-        self.line([(x, y + 15), (x + 24, y + 15), (x + 32, y + 23)], "a")
-
-    def drop(self, x, y):
-        self.line([(x + 21, y - 25), (x + 38, y + 2), (x + 38, y + 11), (x + 27, y + 22), (x + 15, y + 22), (x + 4, y + 11), (x + 4, y + 2), (x + 21, y - 25)], "a")
-
-    def gauge(self, x, y):
-        self.dot(x + 21, y, 22, "a")
-        self.line([(x + 21, y), (x + 31, y - 10)], "a")
-        self.dot(x + 21, y, 3)
-
-    def tree(self, x, y, route, start):
-        kids = {(0, 0): [(-17, 40), (17, 40)], (-17, 40): [(-27, 80), (-9, 80)], (17, 40): [(9, 80), (27, 80)]}
-        for (a, b), ch in kids.items():
-            for p, q in ch:
-                self.line([(x + a, y + b), (x + p, y + q)], "m")
-        for p in list(kids) + [q for ch in kids.values() for q in ch]:
-            self.b.append(f'<circle cx="{x + p[0]}" cy="{y + p[1]}" r="5.5" style="fill:{self.c["bg"]};stroke:{self.c["ink"]};stroke-width:3.5"/>')
-        st = f"animation-delay:{(start - 1) * 4:.2f}s"
-        self.b.append(f'<g class="z" style="{st}"><path class="a" d="{poly([(x + a, y + b) for a, b in route])}"/>'
-                      + "".join(f'<circle class="f" cx="{x + a}" cy="{y + b}" r="7.5"/>' for a, b in route) + "</g>")
-
-    def thermometer(self, x, y):
-        self.line([(x, y + 92), (x, y + 10), (x + 10, y), (x + 20, y), (x + 30, y + 10), (x + 30, y + 92)])
-        self.b.append(f'<path class="i" d="M{x} {y + 92}A24 24 0 1 0 {x + 30} {y + 92}"/>')
-        self.dot(x + 15, y + 111, 13)
-        self.css += "@keyframes h{0%,45%{transform:scaleY(.45)}70%,85%{transform:scaleY(1)}100%{transform:scaleY(.45)}}"
-        self.b.append(f'<g transform="translate({x + 15} {y + 104})"><path style="stroke:{self.a};stroke-width:9;animation:h 4s ease-in-out infinite" d="M0 0V-70"/></g>')
-
-
-def forest(d, x, y):
-    """Three decision trees fed from the left, one path lit in each. Returns the exit point."""
-    routes = ([(0, 0), (-17, 40), (-9, 80)], [(0, 0), (17, 40), (27, 80)], [(0, 0), (-17, 40), (-27, 80)])
-    d.wire([(x, y + 45), (x, y - 4), (x + 16, y - 20), (x + 226, y - 20)], .20)
-    for i in range(3):
-        d.line([(x + 46 + 90 * i, y - 20), (x + 46 + 90 * i, y)], "m")
-    for i, r in enumerate(routes):
-        ex = x + 46 + 90 * i + r[-1][0]
-        d.line([(ex, y + 80), (ex, y + 105)], "m")
-    return routes
-
-
-def soil_diagram(theme):
-    d = Art(theme, 1000, 250)
-    d.wire([(136, 88), (160, 88), (212, 140), (298, 140)], .02)
-    d.wire([(241, 70), (262, 70), (281, 89), (298, 89)], .06)
-    d.wire([(415, 115), (518, 115)], .34); d.wire([(660, 115), (766, 115)], .60)
-    d.plant(40, 40); d.ldr(220, 70); d.chip(311, 69, 91, "ESP32"); d.cloud(526, 74)
-    d.line([(776, 40), (960, 40), (960, 188), (776, 188), (776, 40)]); d.line([(776, 66), (960, 66)])
-    for x in (791, 807):
-        d.dot(x, 53, 3.5, "g")
-    d.chart(796, 82, 144, 90)
-    for s, x in (("FC-28 + LDR", 150), ("ESP32", 356), ("ThingSpeak", 590), ("web page", 868)):
-        d.words(s, x, 230, 26) if s != "ESP32" else d.words("reads + warns", x, 230, 26)
-    return d.out("How the dashboard gets its data", "An FC-28 soil probe and an LDR connect to an ESP32. The ESP32 uploads to ThingSpeak and the web page reads it.")
-
-
-def weather_diagram(theme):
-    d = Art(theme, 1000, 250)
-    d.wire([(108, 52), (150, 52), (198, 100), (330, 100)], .0); d.wire([(108, 110), (320, 110), (330, 100)], .03); d.wire([(108, 166), (152, 166), (208, 110)], .06)
-    routes = forest(d, 330, 61)
-    d.wire([(367, 166), (620, 166), (664, 122), (770, 122)], .52)
-    for i, r in enumerate(routes):
-        d.tree(376 + 90 * i, 61, r, .40 + .04 * i)
-    d.wind(56, 52); d.drop(60, 110); d.gauge(60, 166); d.thermometer(790, 34)
-    d.words("wind, humidity, pressure", 40, 230, 26, "start"); d.words("Random Forest", 466, 230, 26); d.words("temperature", 805, 230, 26)
-    return d.out("What the model does", "Wind, humidity and pressure readings go into a Random Forest, which estimates the temperature at that time.")
-
-
-# ------------------------------------------------------------ profile panels
-SOFT = dict(dark="#6e7681", light="#8c959f")   # bars that are not the point of the chart
 QUIET = dict(dark="#9198a1", light="#59636e")  # secondary text
-
-# One simulated day from simulator.js in the dashboard repo (seed 7, a point every 30 minutes).
-SOIL = [34.5, 35.2, 35, 34, 32.6, 33.7, 32.4, 68.8, 67.2, 67.1, 64.7, 66.5, 65.5, 63.8, 63.1, 63, 62.6, 61, 61, 60.2, 59, 59.6, 58.3, 58, 56.8,
-        57.2, 57.3, 57.5, 55.8, 56.4, 56.8, 55.8, 55.1, 56.1, 54.2, 54.4, 53.8, 55.4, 69.6, 54.8, 54.5, 53.2, 53.3, 52.5, 51.9, 52.4, 52.5, 52.4, 51.7]
-LIGHT = [3.3, 11.1, 21.5, 26.3, 32.6, None, 48.4, 47.8, 55, 64.7, 62.3, 62.5, 63.9, 67.4, 68.2, 65.7, 66, 61.9, None, 53.1, 43.9, 37.8, 33, 26.8, 17.6,
-         12.3, 3, 4.3, 5, 3.6, 4.3, 4.3, 2.4, 3.4, 3.5, 4.4, 2.1, 5, 2.6, 4.6, 2.4, 3.6, 2.6, 2.6, 3.8, 4.6, 2.5, 2.6, 3.4]
-# Both from results/error-by-hours-ahead.csv in the weather repo, tested on 2023 and 2024.
-# Average error of the model for 3, 6, 9 ... 120 hours ahead.
-AHEAD = [0.65, 1.02, 1.24, 1.4, 1.51, 1.59, 1.65, 1.71, 1.79, 1.86, 1.91, 1.96, 2.0, 2.04, 2.07, 2.1, 2.14, 2.19, 2.21, 2.21, 2.24, 2.27, 2.27, 2.29, 2.29, 2.31, 2.32, 2.32, 2.31, 2.32, 2.34, 2.35, 2.36, 2.37, 2.37, 2.37, 2.37, 2.37, 2.38, 2.38]
-ERRORS = [("Usual for the date", 2.47), ("Same as yesterday", 2.02), ("Fading difference", 1.87), ("My model", 1.71)]
-
-
-class Panel(Art):
-    def __init__(self, theme, w, h):
-        super().__init__(theme, w, h)
-        self.css += (f".u{{fill:{QUIET[theme]};font-family:{FONT}}}.h{{stroke:{self.c['mute']};stroke-width:1}}"
-                     f".y{{stroke:{self.a};stroke-width:2.5}}.v{{fill:{SOFT[theme]}}}")
-        self.board()
-
-    def note(self, s, x, y, size=17, anchor="start"):
-        self.b.append(f'<text class="u" x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}">{s}</text>')
-
-    def series(self, values, x, y, w, h, lo, hi, ticks, xticks, loop=12):
-        """Line chart that draws itself once per loop. Missing values leave a gap."""
-        py_ = lambda v: round(y + h - (v - lo) / (hi - lo) * h, 1)
-        px_ = lambda i: round(x + i / (len(values) - 1) * w, 1)
-        for v in ticks:
-            self.b.append(f'<path class="h" d="M{x} {py_(v)}H{x + w}"/>')
-            self.note(f"{v}", x - 8, py_(v) + 6, 16, "end")
-        for i, s, anchor in xticks:
-            self.note(s, px_(i), y + h + 21, 16, anchor)
-        runs, cur = [], []
-        for i, v in enumerate(values):
-            if v is None:
-                runs.append(cur)
-                cur = []
-            else:
-                cur.append((px_(i), py_(v)))
-        for r in runs + [cur]:
-            k, L = self.k, sum(math.dist(p, q) for p, q in zip(r, r[1:]))
-            self.k += 1
-            a, b = (60 * (p[0] - x) / w for p in (r[0], r[-1]))
-            self.css += (f"@keyframes d{k}{{0%,{a:.1f}%{{stroke-dashoffset:{L + 4:.0f};opacity:1}}{b:.1f}%,95%{{stroke-dashoffset:0;opacity:1}}"
-                         f"99%{{stroke-dashoffset:0;opacity:0}}100%{{stroke-dashoffset:{L + 4:.0f};opacity:0}}}}")
-            self.b.append(f'<path class="y" opacity=".35" d="{poly(r)}"/>')  # the chart is never empty
-            self.b.append(f'<path class="y" style="stroke-dasharray:{L + 4:.0f};animation:d{k} {loop}s linear infinite" d="{poly(r)}"/>')
-        return px_, py_
-
-
-def soil_panel(theme):
-    d = Panel(theme, 840, 340)
-    d.wire([(136, 178), (160, 178), (210, 228), (246, 228)], .02)
-    d.wire([(203, 128), (216, 128), (232, 144), (232, 177), (246, 177)], .06)
-    d.wire([(363, 202), (398, 202)], .30)
-    d.plant(40, 130); d.ldr(182, 128); d.chip(259, 157, 91, "ESP32")
-    d.words("Soil moisture, %", 446, 48, 20, "start", 600)
-    d.series(SOIL, 446, 64, 350, 78, 0, 100, (0, 50, 100), ())
-    d.words("Light, %", 446, 184, 20, "start", 600)
-    d.series(LIGHT, 446, 200, 350, 78, 0, 100, (0, 50, 100), ((0, "6 am", "start"), (24, "6 pm", "middle"), (48, "6 am", "end")))
-    d.note("Simulated data", 40, 312)
-    return d.out("Soil and light dashboard", "A soil probe and a light sensor feed an ESP32. Two charts show one simulated day: "
-                 "soil moisture jumps when the plant is watered and then dries, and light rises and falls with the sun.")
-
-
-def weather_panel(theme):
-    d = Panel(theme, 840, 340)
-    d.words("Model error by time ahead, °C", 66, 48, 20, "start", 600)
-    d.series(AHEAD, 66, 70, 316, 200, 0, 3, (0, 1, 2, 3), ((0, "3 h", "start"), (7, "1 day", "middle"), (23, "3 days", "middle"), (39, "5 days", "end")))
-    d.wire([(394, 120), (430, 120), (440, 130)], .30)
-    d.tree(444, 134, [(0, 0), (17, 40), (9, 80)], .52)
-    d.wire([(453, 222), (453, 238), (470, 255), (486, 255)], .62)
-    d.words("Error one day ahead, °C", 510, 48, 20, "start", 600)
-    for i, (name, v) in enumerate(ERRORS):
-        y, w = 84 + 54 * i, v / 3 * 250
-        best = v == min(e for _, e in ERRORS)
-        (d.words if best else d.note)(name, 510, y, 17, "start")
-        d.b.append(f'<path class="{"f" if best else "v"}" d="M510 {y + 8}h{w - 4:.1f}a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4H510z"/>')
-        d.words(f"{v:.2f}", round(510 + w + 9), y + 19, 17, "start", 700 if best else 500)
-    d.note("Shorter is better. Test years 2023-24.", 510, 312, 16)
-    return d.out("London temperature forecast", "A line chart of the model's error, which rises from 0.65 degrees at 3 hours to 2.38 at 5 days, and bars of the error one day ahead: "
-                 + ", ".join(f"{n.lower()} {v:.2f}" for n, v in ERRORS) + " degrees Celsius.")
-
-
-def bus_parts(d, y):
-    """GPS module and SIM800L on an ESP32, then the cloud, then the phone app."""
-    d.wire([(96, y + 24), (118, y + 24), (138, y + 44), (163, y + 44)], .02)
-    d.wire([(281, y + 70), (306, y + 70), (322, y + 54), (340, y + 54)], .28)
-    d.wire([(470, y + 54), (548, y + 54)], .52)
-    # GPS module: antenna square with signal arcs
-    d.line([(44, y + 4), (92, y + 4), (92, y + 48), (44, y + 48), (44, y + 4)], "a")
-    d.dot(68, y + 26, 9, "a")
-    for r in (12, 24):
-        d.line([(68 - r, y - 8 - r * .6), (68 - r + 6, y - 14 - r * .6), (68 + r - 6, y - 14 - r * .6), (68 + r, y - 8 - r * .6)])
-    d.chip(176, y + 18, 92, "ESP32")
-    d.cloud(342, y + 16)
-
-
-def phone_map(d, x, y, w, h):
-    """Phone with a map: a route, its stops and a bus driving along it."""
-    d.line([(x + 12, y), (x + w - 12, y), (x + w, y + 12), (x + w, y + h - 12), (x + w - 12, y + h), (x + 12, y + h), (x, y + h - 12), (x, y + 12), (x + 12, y)])
-    route = [(x + 24, y + 52), (x + 56, y + 30), (x + 104, y + 30), (x + 128, y + 54), (x + 92, y + 84), (x + 128, y + 116), (x + 128, y + h - 58)]
-    d.line(route, "m")
-    for p in route[::2] + [route[1]]:
-        d.b.append(f'<circle cx="{p[0]}" cy="{p[1]}" r="6" style="fill:{d.c["bg"]};stroke:{d.c["ink"]};stroke-width:3"/>')
-    legs = [math.dist(p, q) for p, q in zip(route, route[1:])]
-    done, frames = 0, []
-    for i, p in enumerate(route):
-        frames.append(f"{8 + 82 * done / sum(legs):.1f}%{{transform:translate({p[0]}px,{p[1]}px)}}")
-        done += legs[i] if i < len(legs) else 0
-    d.css += (f"@keyframes bus{{0%{{transform:translate({route[0][0]}px,{route[0][1]}px)}}" + "".join(frames)
-              + f"100%{{transform:translate({route[-1][0]}px,{route[-1][1]}px)}}}}")
-    d.b.append(f'<g transform="translate({route[3][0]} {route[3][1]})" style="animation:bus 12s linear infinite"><circle class="f" r="15"/>'
-               f'<path d="M-7 -7H7V5H-7zM-7 -1H7" style="stroke:{d.c["bg"]};stroke-width:2.5"/></g>')
-    d.line([(x + 20, y + h - 34), (x + 84, y + h - 34)])
-    d.line([(x + 20, y + h - 18), (x + 58, y + h - 18)], "m")
-
-
-def bus_panel(theme):
-    d = Panel(theme, 840, 340)
-    bus_parts(d, 116)
-    d.words("GPS", 68, 200, 19); d.note("NEO-6M", 68, 222, 16, "middle")
-    d.words("GSM link", 222, 260, 19); d.note("SIM800L", 222, 282, 16, "middle")
-    d.words("Supabase", 406, 232, 19)
-    d.words("Flutter app", 638, 316, 19)
-    phone_map(d, 562, 34, 152, 250)
-    return d.out("College bus tracker", "A GPS module and an ESP32 with a GSM link send the bus position to Supabase. "
-                 "A phone app shows the bus moving along its route.")
-
-
-def tools_chip(theme):
-    d = Panel(theme, 840, 346)
-    left = ("ESP32 + Arduino", "Raspberry Pi", "PCB design, EasyEDA", "GPS, GSM, sensors", "ThingSpeak")
-    right = ("Python + C", "pandas + scikit-learn", "Flutter", "Supabase", "Power BI + Grafana")
-    X0, X1 = 318, 522
-    for i in range(5):
-        y = 84 + 46 * i
-        d.wire([(250, y), (X0 - 4, y)], .04 + .06 * i); d.wire([(X1 + 4, y), (590, y)], .42 + .06 * i)
-        d.dot(250, y, 6); d.dot(590, y, 6)
-        d.words(left[i], 234, y + 7, 20, "end"); d.words(right[i], 606, y + 7, 20, "start")
-        d.note(str(i + 1), X0 + 12, y + 6, 15); d.note(str(10 - i), X1 - 12, y + 6, 15, "end")
-    d.line([(X0 + 14, 50), (400, 50), (408, 60), (432, 60), (440, 50), (X1, 50), (X1, 302), (X0, 302), (X0, 64), (X0 + 14, 50)])
-    d.title("IOT", 384, 118, .32); d.title("+", 406, 160, .32); d.title("ML", 392, 202, .32)
-    return d.out("Tools I use", "Drawn as a chip. Left pins: " + ", ".join(left) + ". Right pins: " + ", ".join(right) + ".")
 
 
 def button(label, width, main):
@@ -426,12 +166,182 @@ def button(label, width, main):
     return draw
 
 
+def tile(label, line, action, icon):
+    """Shortcut: an animated icon, the project name, what it's made of and what a click does."""
+    def draw(theme):
+        c, a = BASE[theme], ACCENT[theme]
+        d = Art(theme, 400, 104)
+        edge = [(14, 2), (398, 2), (398, 90), (386, 102), (2, 102), (2, 14), (14, 2)]
+        L = sum(math.dist(p, q) for p, q in zip(edge, edge[1:]))
+        d.css += (".i,.a{stroke-width:3}.m{stroke-width:2.5}"
+                  f"@keyframes edge{{0%{{stroke-dashoffset:70}}70%,100%{{stroke-dashoffset:{-L:.0f}}}}}"
+                  "@keyframes nudge{0%,70%,100%{transform:none}85%{transform:translateX(5px)}}")
+        d.line(edge, "m")
+        d.b.append(f'<path class="a" style="stroke-dasharray:70 3000;stroke-dashoffset:70;animation:edge 8s linear infinite" d="{poly(edge)}"/>')
+        d.b.append('<g transform="translate(4 4)">'); icon(d); d.b.append("</g>")
+        d.words(label, 108, 37, 20, "start", 600)
+        text = lambda s, y, fill, w: d.b.append(f'<text x="108" y="{y}" font-family="{FONT}" font-size="16" font-weight="{w}" fill="{fill}">{s}</text>')
+        text(line, 60, QUIET[theme], 400)
+        text(action, 85, a, 600)
+        x = 232 if action == "Open live demo" else 204
+        d.b.append(f'<g style="animation:nudge 3.5s ease-in-out infinite"><path class="a" style="stroke-width:2.2" d="M{x} 80h13m-5 -5l5 5l-5 5"/></g>')
+        return d.out(f"{label}: {action}", f"{line}. Shortcut to the {label.lower()}")
+    return draw
+
+
+def bus_icon(d):
+    d.css += "@keyframes road{to{stroke-dashoffset:-32}}@keyframes hop{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}"
+    d.b.append('<g style="animation:hop .9s ease-in-out infinite">')
+    d.line([(24, 28), (72, 28), (78, 34), (78, 62), (22, 62), (22, 30), (24, 28)])
+    d.line([(22, 46), (78, 46)]); d.line([(40, 28), (40, 46)]); d.line([(59, 28), (59, 46)])
+    d.b.append("</g>")
+    for x in (36, 64):
+        d.b.append(f'<circle cx="{x}" cy="63" r="6" style="fill:{d.c["bg"]};stroke:{d.a};stroke-width:3"/>')
+    d.b.append('<path class="m" style="stroke-dasharray:18 14;animation:road 1.6s linear infinite" d="M20 77H80"/>')
+
+
+def plant_icon(d):
+    d.css += "@keyframes fall{0%,20%{transform:translateY(-10px);opacity:0}35%{opacity:1}75%{transform:translateY(16px);opacity:1}90%,100%{transform:translateY(20px);opacity:0}}"
+    d.line([(28, 56), (32, 77), (62, 77), (66, 56)]); d.line([(24, 56), (70, 56)])
+    d.line([(47, 56), (47, 24)])
+    d.line([(47, 46), (38, 46), (27, 35), (27, 30), (36, 30), (47, 41)])
+    d.line([(47, 34), (54, 34), (63, 25), (63, 20), (56, 20), (47, 29)])
+    d.b.append('<g style="animation:fall 3.5s ease-in infinite">')
+    d.line([(77, 28), (82, 36), (82, 39), (79, 42), (75, 42), (72, 39), (72, 36), (77, 28)], "a")
+    d.b.append("</g>")
+
+
+def heat_icon(d):
+    d.css += "@keyframes rise{0%,15%{transform:scaleY(.35)}60%,80%{transform:scaleY(1)}100%{transform:scaleY(.35)}}@keyframes warn{0%,52%,88%,100%{opacity:0}58%,82%{opacity:1}}"
+    d.b.append('<path class="i" d="M34 58V26L39 20H45L50 26V58A13 13 0 1 1 34 58Z"/>')
+    d.b.append(f'<circle class="f" cx="42" cy="68" r="6"/><g transform="translate(42 66)"><path style="stroke:{d.a};stroke-width:5;animation:rise 5s ease-in-out infinite" d="M0 0V-34"/></g>')
+    d.b.append('<g style="animation:warn 5s linear infinite">')
+    d.line([(64, 34), (69, 29)], "a"); d.line([(66, 44), (74, 44)], "a"); d.line([(64, 54), (69, 59)], "a")
+    d.b.append("</g>")
+
+
+def chart_icon(d):
+    d.line([(22, 22), (22, 76), (82, 76)])
+    pts = [(30, 66), (38, 54), (45, 60), (54, 38), (61, 46), (69, 28), (78, 40)]
+    L = sum(math.dist(p, q) for p, q in zip(pts, pts[1:]))
+    d.css += f"@keyframes plot{{0%{{stroke-dashoffset:{L:.0f}}}50%,100%{{stroke-dashoffset:0}}}}"
+    d.b.append(f'<path class="a" opacity=".35" d="{poly(pts)}"/><path class="a" style="stroke-dasharray:{L:.0f};animation:plot 5s ease-out infinite" d="{poly(pts)}"/>')
+
+
+def small_banner(theme):
+    """The name on one line: a sensor signal runs under it into a small neural network."""
+    d = Art(theme, 840, 104)
+    d.css += ".i{stroke-width:4}.m{stroke-width:2.5}.x{stroke-width:3}@keyframes wave{to{transform:translateX(-52px)}}@keyframes on{0%,72%{opacity:0}80%,94%{opacity:1}100%{opacity:0}}"
+    wave = poly([(8 + x, round(46 - 15 * math.sin(x / 26 * math.pi), 1)) for x in range(0, 157, 2)])
+    d.b.append('<clipPath id="c"><rect x="14" y="10" width="84" height="76"/></clipPath>'
+               f'<g clip-path="url(#c)"><path class="a" style="stroke-width:3;animation:wave 2.4s linear infinite" d="{wave}"/></g>')
+    d.wire([(104, 46), (116, 46), (116, 78), (128, 90), (730, 90), (756, 64), (756, 50)], .0, 5)
+    d.dot(104, 46, 5)
+    d.title("SAGAR KATAKWAR", 134, 20, .5)
+    left, right = [(756, 22), (756, 50)], [(790, 12), (790, 36), (790, 60)]
+    for g, cls, st in ((left, "m", ""), (left, "x", "animation:on 5s linear infinite")):
+        for a in g:
+            for b in right:
+                d.b.append(f'<path class="{cls}" style="stroke-width:1.8;{st}" d="{poly([a, b])}"/>')
+    for b in right:
+        d.b.append(f'<path class="m" style="stroke-width:1.8" d="{poly([b, (824, 36)])}"/>')
+    for x, y in left + right + [(824, 36)]:
+        d.b.append(f'<circle cx="{x}" cy="{y}" r="6" style="fill:{d.c["bg"]};stroke:{d.c["mute"]};stroke-width:2.5"/>'
+                   f'<circle class="f" cx="{x}" cy="{y}" r="6" style="animation:on 5s linear infinite"/>')
+    return d.out("Sagar Katakwar", "The name drawn as circuit-board tracks. A sensor signal runs under it into a small neural network.")
+
+
+STEP = {"dark": ("#58a6ff", "#3fc1a5", "#e3b341", "#c297ff"), "light": ("#0969da", "#0f766e", "#9a6700", "#8250df")}
+ICON = {  # drawn around (0, 0)
+    "pin": "M0 17L-11 1V-8L-5 -15H5L11 -8V1ZM-3 -5A3 3 0 1 0 3 -5A3 3 0 1 0 -3 -5",
+    "chip": "M-11 -11H11V11H-11ZM-4 -4H4V4H-4ZM-6 -17V-11M6 -17V-11M-6 11V17M6 11V17M-17 -6H-11M-17 6H-11M11 -6H17M11 6H17",
+    "cloud": "M-10 11L-17 5V-1L-11 -6H-7L-2 -12H6L11 -6H13L18 -1V5L12 11Z",
+    "phone": "M-7 -17H7L10 -14V14L7 17H-7L-10 14V-14ZM-3 11H3",
+    "drop": "M0 -16L11 1V8L5 15H-5L-11 8V1ZM-5 5L-1 9",
+    "screen": "M-16 -13H16V9H-16ZM-6 16H6M0 9V16M-10 3L-4 -4L2 0L10 -8",
+    "globe": "M-16 0L-11 -11L0 -16L11 -11L16 0L11 11L0 16L-11 11ZM-16 0H16M0 -16L-6 -6V6L0 16M0 -16L6 -6V6L0 16",
+    "filter": "M-15 -13H15L4 1V14L-4 10V1Z",
+    "tree": "M0 -12L-9 2M0 -12L9 2M-9 2L-14 14M-9 2L-4 14M9 2L4 14M9 2L14 14",
+    "bars": "M-15 -15V15H15M-7 9V0M1 9V-6M9 9V-12",
+    "heat": "M-4 4V-12L0 -16L4 -12V4L8 9L4 16H-4L-8 9ZM0 9V-6",
+    "limit": "M-16 -4H-9M-4 -4H4M9 -4H16M-15 12L-6 5L2 8L12 -13",
+    "bell": "M-12 9L-9 5V-5L-4 -12H4L9 -5V5L12 9ZM-3 14H3",
+}
+
+
+def pipeline(name, steps):
+    """Steps light up one after another, each in its own colour, with a short caption."""
+    def draw(theme):
+        c, n, col = BASE[theme], len(steps), STEP[theme]
+        T, share = 2.6 * n + 1, 100 * 2.6 / (2.6 * n + 1)  # seconds in a loop, percent of it per step
+        gap = 640 / n
+        X, y, r = [gap * (i + .5) for i in range(n)], 48, 33
+        css = "path,circle{fill:none;stroke-linecap:round;stroke-linejoin:round}g,path,circle{animation-timing-function:linear}"
+        body = "".join(f'<path d="M{a + r} {y}H{b - r}" stroke="{c["mute"]}" stroke-width="5"/>' for a, b in zip(X, X[1:]))
+        for i, (icon, label, caption) in enumerate(steps):
+            at = share * i
+            on = f"{at + 1.5:.1f}%"
+            css += f"@keyframes s{i}{{0%,{max(at - .1, 0):.1f}%{{opacity:0}}{on},97%{{opacity:1}}100%{{opacity:0}}}}"
+            stop = 97 if i == n - 1 else at + share - 1
+            css += f"@keyframes c{i}{{0%,{max(at - .1, 0):.1f}%{{opacity:0}}{on},{stop:.1f}%{{opacity:1}}{min(stop + 1.5, 100):.1f}%,100%{{opacity:0}}}}"
+            if i:
+                L = gap - 2 * r
+                css += f"@keyframes p{i}{{0%,{at - 7:.1f}%{{stroke-dashoffset:{L:.0f};opacity:1}}{at:.1f}%,97%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}"
+                body += (f'<path d="M{X[i - 1] + r} {y}H{X[i] - r}" stroke="{col[i]}" stroke-width="5" stroke-linecap="butt" '
+                         f'style="stroke-linecap:butt;stroke-dasharray:{L:.0f} 999;animation:p{i} {T:.1f}s infinite"/>')
+            shape = lambda k: (f'<circle cx="{X[i]:g}" cy="{y}" r="{r - 3}" stroke="{k}" stroke-width="3.5"/>'
+                               f'<path transform="translate({X[i]:g} {y})" d="{ICON[icon]}" stroke="{k}" stroke-width="2.8"/>')
+            body += shape(c["mute"]) + f'<g style="animation:s{i} {T:.1f}s infinite">{shape(col[i])}</g>'
+            body += f'<text x="{X[i]:g}" y="112" text-anchor="middle" font-family="{FONT}" font-size="19" font-weight="600" fill="{c["ink"]}">{label}</text>'
+            rest = "" if i == n - 1 else "opacity:0;"  # still picture shows the last caption
+            body += (f'<text x="320" y="158" text-anchor="middle" font-family="{FONT}" font-size="20" fill="{c["ink"]}" style="{rest}animation:c{i} {T:.1f}s infinite">'
+                     f'<tspan font-weight="700" fill="{col[i]}">Step {i + 1}: </tspan>{caption}</text>')
+        return svg(640, 176, css, body, f"How the {name} works", " ".join(f"Step {i + 1}: {s[2]}." for i, s in enumerate(steps)))
+    return draw
+
+
+STAGES = (("chip", "Build", "ESP32, Arduino, Raspberry Pi, C, PCBs in EasyEDA"),
+          ("pin", "Sense", "GPS, soil, light and temperature sensors"),
+          ("cloud", "Send", "GSM, Supabase, ThingSpeak"),
+          ("tree", "Learn", "Python, pandas, scikit-learn, Kalman filters"),
+          ("screen", "Show", "Flutter, JavaScript, Power BI, Grafana"))
+
+
+def tools_path(theme):
+    """My tools in the order the data meets them. A pulse runs down the line and lights each stage."""
+    c, cols = BASE[theme], STEP[theme] + ({"dark": "#ff8fb1", "light": "#bf3989"}[theme],)
+    row, x, r, T = 66, 40, 25, 10
+    y = [36 + row * i for i in range(5)]
+    css = ("path,circle{fill:none;stroke-linecap:round;stroke-linejoin:round}"
+           f"@keyframes down{{0%{{transform:translateY({y[0]}px);opacity:0}}4%{{opacity:1}}76%{{transform:translateY({y[4]}px);opacity:1}}80%,100%{{transform:translateY({y[4]}px);opacity:0}}}}")
+    body = f'<path d="M{x} {y[0]}V{y[4]}" stroke="{c["mute"]}" stroke-width="4"/>'
+    body += f'<g style="animation:down {T}s linear infinite"><path d="M{x} -14V14" stroke="{c["ink"]}" stroke-width="4"/></g>'
+    for i, (icon, stage, tools) in enumerate(STAGES):
+        at = 76 * i / 4
+        css += (f"@keyframes g{i}{{0%,{max(at - 3, 0):.1f}%{{transform:none}}{at + 2:.1f}%{{transform:scale(1.14)}}{at + 9:.1f}%,100%{{transform:none}}}}")
+        body += (f'<g transform="translate({x} {y[i]})"><g style="animation:g{i} {T}s ease-in-out infinite">'
+                 f'<circle r="{r}" style="fill:{c["bg"]}" stroke="{cols[i]}" stroke-width="3"/><path transform="scale(.82)" d="{ICON[icon]}" stroke="{cols[i]}" stroke-width="3"/></g></g>'
+                 f'<text x="86" y="{y[i] + 7}" font-family="{FONT}" font-size="20" font-weight="700" fill="{cols[i]}">{stage}</text>'
+                 f'<text x="156" y="{y[i] + 7}" font-family="{FONT}" font-size="19" fill="{c["ink"]}">{tools}</text>')
+    return svg(640, 336, css, body, "Tools I use, from sensor to screen", " ".join(f"{s}: {t}." for _, s, t in STAGES))
+
+
 IMAGES = {
-    "banner": trace, "panel-bus": bus_panel, "panel-soil": soil_panel, "panel-weather": weather_panel, "tools": tools_chip,
+    "steps-bus": pipeline("bus tracker", (("pin", "GPS", "GPS finds where the bus is"), ("chip", "ESP32", "ESP32 sends it over the mobile network"),
+                                          ("limit", "Filter", "A Kalman filter fills the gaps when GPS drops"), ("phone", "Phone app", "The app shows the bus and its arrival time"))),
+    "steps-soil": pipeline("soil dashboard", (("drop", "Sensors", "Sensors read soil moisture and light"), ("chip", "ESP32", "ESP32 checks if either is too high"),
+                                              ("cloud", "ThingSpeak", "ThingSpeak stores the readings"), ("screen", "Dashboard", "The page shows charts and warnings"))),
+    "steps-weather": pipeline("weather forecast", (("globe", "Collect", "Collect 10 years of hourly weather"), ("filter", "Compare", "Work out how unusual the weather is now"),
+                                                   ("tree", "Train", "Train one small model for each time ahead"), ("bars", "Test", "Test on two years the models never saw"))),
+    "steps-lab": pipeline("lab monitor", (("heat", "Measure", "Measure the lab temperature"), ("limit", "Check", "Check it against a set limit"),
+                                          ("bell", "Alert", "Too hot? Send app and SMS alerts, sound a buzzer"))),
+    "tile-bus": tile("Bus tracker", "Follows the bus when GPS drops", "Open live demo", bus_icon),
+    "tile-weather": tile("Weather forecast", "Off by 1.7 °C a day ahead", "View results", chart_icon),
+    "tile-lab": tile("Lab temperature", "Alerts by app, SMS and buzzer", "Open live demo", heat_icon),
+    "tile-soil": tile("Soil and light", "Warns about too much water", "Open live demo", plant_icon),
+    "banner": small_banner, "tools": tools_path,
     "button-live": button("Open live dashboard", 208, True), "button-demo": button("Open live demo", 170, True), "button-results": button("View results", 146, True),
     "button-code": button("View code", 130, False), "button-linkedin": button("LinkedIn", 118, False),
-    # used in the README of each project repo
-    "diagram-soil": soil_diagram, "diagram-weather": weather_diagram,
 }
 
 if __name__ == "__main__":
