@@ -6,10 +6,8 @@ I'm doing my **MS by Research in ECE at IIIT Hyderabad**. My BTech was in Indust
 
 ## Research
 
-At SPCRC, IIIT Hyderabad, with Dr. Sachin Chaudhari, since interning there in 2024.
+At SPCRC, IIIT Hyderabad, since interning there in 2024.
 
-- **Bridge health monitoring:** ESP32 and Raspberry Pi nodes with accelerometers, LVDTs, load cells and custom PCBs, deployed in the field.
-- **Digital twin for bridges:** hardware built and data collected. I'm now working on the model.
 - **Camera-based microclimate monitoring:** edge AI with sensor fusion. Patent filed.
 - **Digital twin for water motors:** PCB-based sensor nodes for predictive maintenance.
 
