@@ -353,19 +353,66 @@ def weather_panel(theme):
                  + ", ".join(f"{n.lower()} {v:.2f}" for n, v in ERRORS) + " degrees Celsius.")
 
 
+def bus_parts(d, y):
+    """GPS module and SIM800L on an ESP32, then the cloud, then the phone app."""
+    d.wire([(96, y + 24), (118, y + 24), (138, y + 44), (163, y + 44)], .02)
+    d.wire([(281, y + 70), (306, y + 70), (322, y + 54), (340, y + 54)], .28)
+    d.wire([(470, y + 54), (548, y + 54)], .52)
+    # GPS module: antenna square with signal arcs
+    d.line([(44, y + 4), (92, y + 4), (92, y + 48), (44, y + 48), (44, y + 4)], "a")
+    d.dot(68, y + 26, 9, "a")
+    for r in (12, 24):
+        d.line([(68 - r, y - 8 - r * .6), (68 - r + 6, y - 14 - r * .6), (68 + r - 6, y - 14 - r * .6), (68 + r, y - 8 - r * .6)])
+    d.chip(176, y + 18, 92, "ESP32")
+    d.cloud(342, y + 16)
+
+
+def phone_map(d, x, y, w, h):
+    """Phone with a map: a route, its stops and a bus driving along it."""
+    d.line([(x + 12, y), (x + w - 12, y), (x + w, y + 12), (x + w, y + h - 12), (x + w - 12, y + h), (x + 12, y + h), (x, y + h - 12), (x, y + 12), (x + 12, y)])
+    route = [(x + 24, y + 52), (x + 56, y + 30), (x + 104, y + 30), (x + 128, y + 54), (x + 92, y + 84), (x + 128, y + 116), (x + 128, y + h - 58)]
+    d.line(route, "m")
+    for p in route[::2] + [route[1]]:
+        d.b.append(f'<circle cx="{p[0]}" cy="{p[1]}" r="6" style="fill:{d.c["bg"]};stroke:{d.c["ink"]};stroke-width:3"/>')
+    legs = [math.dist(p, q) for p, q in zip(route, route[1:])]
+    done, frames = 0, []
+    for i, p in enumerate(route):
+        frames.append(f"{8 + 82 * done / sum(legs):.1f}%{{transform:translate({p[0]}px,{p[1]}px)}}")
+        done += legs[i] if i < len(legs) else 0
+    d.css += (f"@keyframes bus{{0%{{transform:translate({route[0][0]}px,{route[0][1]}px)}}" + "".join(frames)
+              + f"100%{{transform:translate({route[-1][0]}px,{route[-1][1]}px)}}}}")
+    d.b.append(f'<g transform="translate({route[3][0]} {route[3][1]})" style="animation:bus 12s linear infinite"><circle class="f" r="15"/>'
+               f'<path d="M-7 -7H7V5H-7zM-7 -1H7" style="stroke:{d.c["bg"]};stroke-width:2.5"/></g>')
+    d.line([(x + 20, y + h - 34), (x + 84, y + h - 34)])
+    d.line([(x + 20, y + h - 18), (x + 58, y + h - 18)], "m")
+
+
+def bus_panel(theme):
+    d = Panel(theme, 840, 340)
+    bus_parts(d, 116)
+    d.words("GPS", 68, 200, 19); d.note("NEO-6M", 68, 222, 16, "middle")
+    d.words("GSM link", 222, 260, 19); d.note("SIM800L", 222, 282, 16, "middle")
+    d.words("Supabase", 406, 232, 19)
+    d.words("Flutter app", 638, 316, 19)
+    phone_map(d, 562, 34, 152, 250)
+    return d.out("College bus tracker", "A GPS module and an ESP32 with a GSM link send the bus position to Supabase. "
+                 "A phone app shows the bus moving along its route.")
+
+
 def tools_chip(theme):
-    d = Panel(theme, 840, 300)
-    left, right = ("ESP32", "FC-28 soil sensor", "LDR", "ThingSpeak"), ("Python + pandas", "scikit-learn", "JavaScript", "Chart.js")
+    d = Panel(theme, 840, 346)
+    left = ("ESP32 + Arduino", "Raspberry Pi", "PCB design, EasyEDA", "GPS, GSM, sensors", "ThingSpeak")
+    right = ("Python + C", "pandas + scikit-learn", "Flutter", "Supabase", "Power BI + Grafana")
     X0, X1 = 318, 522
-    for i, y in enumerate((84, 130, 176, 222)):
+    for i in range(5):
+        y = 84 + 46 * i
         d.wire([(250, y), (X0 - 4, y)], .04 + .06 * i); d.wire([(X1 + 4, y), (590, y)], .42 + .06 * i)
         d.dot(250, y, 6); d.dot(590, y, 6)
-        d.words(left[i], 234, y + 7, 21, "end"); d.words(right[i], 606, y + 7, 21, "start")
-        d.note(str(i + 1), X0 + 12, y + 6, 15); d.note(str(8 - i), X1 - 12, y + 6, 15, "end")
-    d.line([(X0 + 14, 50), (400, 50), (408, 60), (432, 60), (440, 50), (X1, 50), (X1, 256), (X0, 256), (X0, 64), (X0 + 14, 50)])
-    d.title("IOT", 384, 96, .32); d.title("+", 406, 138, .32); d.title("ML", 392, 180, .32)
-    return d.out("Tools in these projects", "Drawn as a chip. Left pins: ESP32, FC-28 soil sensor, LDR, ThingSpeak. "
-                 "Right pins: Python and pandas, scikit-learn, JavaScript, Chart.js.")
+        d.words(left[i], 234, y + 7, 20, "end"); d.words(right[i], 606, y + 7, 20, "start")
+        d.note(str(i + 1), X0 + 12, y + 6, 15); d.note(str(10 - i), X1 - 12, y + 6, 15, "end")
+    d.line([(X0 + 14, 50), (400, 50), (408, 60), (432, 60), (440, 50), (X1, 50), (X1, 302), (X0, 302), (X0, 64), (X0 + 14, 50)])
+    d.title("IOT", 384, 118, .32); d.title("+", 406, 160, .32); d.title("ML", 392, 202, .32)
+    return d.out("Tools I use", "Drawn as a chip. Left pins: " + ", ".join(left) + ". Right pins: " + ", ".join(right) + ".")
 
 
 def button(label, width, main):
@@ -381,8 +428,8 @@ def button(label, width, main):
 
 
 IMAGES = {
-    "banner": trace, "panel-soil": soil_panel, "panel-weather": weather_panel, "tools": tools_chip,
-    "button-live": button("Open live dashboard", 208, True), "button-results": button("View results", 146, True),
+    "banner": trace, "panel-bus": bus_panel, "panel-soil": soil_panel, "panel-weather": weather_panel, "tools": tools_chip,
+    "button-live": button("Open live dashboard", 208, True), "button-demo": button("Open live demo", 170, True), "button-results": button("View results", 146, True),
     "button-code": button("View code", 130, False), "button-linkedin": button("LinkedIn", 118, False),
     # used in the README of each project repo
     "diagram-soil": soil_diagram, "diagram-weather": weather_diagram,
