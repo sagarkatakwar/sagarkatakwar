@@ -275,11 +275,10 @@ SOIL = [34.5, 35.2, 35, 34, 32.6, 33.7, 32.4, 68.8, 67.2, 67.1, 64.7, 66.5, 65.5
         57.2, 57.3, 57.5, 55.8, 56.4, 56.8, 55.8, 55.1, 56.1, 54.2, 54.4, 53.8, 55.4, 69.6, 54.8, 54.5, 53.2, 53.3, 52.5, 51.9, 52.4, 52.5, 52.4, 51.7]
 LIGHT = [3.3, 11.1, 21.5, 26.3, 32.6, None, 48.4, 47.8, 55, 64.7, 62.3, 62.5, 63.9, 67.4, 68.2, 65.7, 66, 61.9, None, 53.1, 43.9, 37.8, 33, 26.8, 17.6,
          12.3, 3, 4.3, 5, 3.6, 4.3, 4.3, 2.4, 3.4, 3.5, 4.4, 2.1, 5, 2.6, 4.6, 2.4, 3.6, 2.6, 2.6, 3.8, 4.6, 2.5, 2.6, 3.4]
-# Weekly mean temperature, from weather_london_cleaned.csv in the weather repo.
-TEMP = [3.4, 4.4, 7.1, 4.9, 7.1, 2.6, 6.1, 11.8, 7.0, 6.9, 9.1, 9.6, 13.4, 7.5, 7.9, 11.2, 11.0, 10.1, 14.0, 12.7, 12.6, 19.5, 19.7, 22.2, 15.5, 18.0,
-        19.0, 19.3, 25.6, 20.1, 18.0, 18.6, 19.1, 18.8, 17.0, 22.0, 18.9, 18.4, 16.4, 14.5, 14.2, 14.3, 13.8, 10.5, 11.4, 11.0, 7.9, 5.6, 6.5, 10.5, 6.6, 10.9]
-# Average error on the random 20% test split, from notebook 3 in the weather repo.
-ERRORS = [("Decision tree", 5.44), ("Always guess the average", 5.17), ("Linear regression", 4.63), ("KNN", 4.36), ("Random forest", 3.83)]
+# Both from results/error-by-hours-ahead.csv in the weather repo, tested on 2023 and 2024.
+# Average error of the model for 3, 6, 9 ... 120 hours ahead.
+AHEAD = [0.65, 1.02, 1.24, 1.4, 1.51, 1.59, 1.65, 1.71, 1.79, 1.86, 1.91, 1.96, 2.0, 2.04, 2.07, 2.1, 2.14, 2.19, 2.21, 2.21, 2.24, 2.27, 2.27, 2.29, 2.29, 2.31, 2.32, 2.32, 2.31, 2.32, 2.34, 2.35, 2.36, 2.37, 2.37, 2.37, 2.37, 2.37, 2.38, 2.38]
+ERRORS = [("Usual for the date", 2.47), ("Same as yesterday", 2.02), ("Fading difference", 1.87), ("My model", 1.71)]
 
 
 class Panel(Art):
@@ -336,20 +335,20 @@ def soil_panel(theme):
 
 def weather_panel(theme):
     d = Panel(theme, 840, 340)
-    d.words("London 2021, weekly mean °C", 66, 48, 20, "start", 600)
-    d.series(TEMP, 66, 70, 316, 200, 0, 30, (0, 10, 20, 30), ((0, "Jan", "start"), (26, "Jul", "middle"), (51, "Dec", "end")))
+    d.words("Model error by time ahead, °C", 66, 48, 20, "start", 600)
+    d.series(AHEAD, 66, 70, 316, 200, 0, 3, (0, 1, 2, 3), ((0, "3 h", "start"), (7, "1 day", "middle"), (23, "3 days", "middle"), (39, "5 days", "end")))
     d.wire([(394, 120), (430, 120), (440, 130)], .30)
     d.tree(444, 134, [(0, 0), (17, 40), (9, 80)], .52)
     d.wire([(453, 222), (453, 238), (470, 255), (486, 255)], .62)
-    d.words("Average error, °C", 510, 48, 20, "start", 600)
+    d.words("Error one day ahead, °C", 510, 48, 20, "start", 600)
     for i, (name, v) in enumerate(ERRORS):
-        y, w = 78 + 46 * i, v / 6 * 250
+        y, w = 84 + 54 * i, v / 3 * 250
         best = v == min(e for _, e in ERRORS)
         (d.words if best else d.note)(name, 510, y, 17, "start")
         d.b.append(f'<path class="{"f" if best else "v"}" d="M510 {y + 8}h{w - 4:.1f}a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4H510z"/>')
         d.words(f"{v:.2f}", round(510 + w + 9), y + 19, 17, "start", 700 if best else 500)
-    d.note("Shorter is better. Random 20% test split.", 510, 312, 16)
-    return d.out("London weather", "A line chart of weekly mean temperature in London through 2021, and bars of average error: "
+    d.note("Shorter is better. Test years 2023-24.", 510, 312, 16)
+    return d.out("London temperature forecast", "A line chart of the model's error, which rises from 0.65 degrees at 3 hours to 2.38 at 5 days, and bars of the error one day ahead: "
                  + ", ".join(f"{n.lower()} {v:.2f}" for n, v in ERRORS) + " degrees Celsius.")
 
 
