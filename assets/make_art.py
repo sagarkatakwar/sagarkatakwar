@@ -102,6 +102,7 @@ GLYPH.update({
     "N": ([[(0, 100), (0, 0), (8, 0), (56, 100), (64, 100), (64, 0)]], 0),
     "D": ([[(0, 0), (44, 0), (64, 20), (64, 80), (44, 100), (0, 100), (0, 0)]], 0),
     "E": ([[(60, 0), (0, 0), (0, 100), (60, 100)], [(0, 50), (48, 50)]], 0),
+    "M": ([[(0, 100), (0, 0), (8, 0), (32, 40), (56, 0), (64, 0), (64, 100)]], 0),
     "+": ([[(32, 28), (32, 72)], [(10, 50), (54, 50)]], 32),
 })
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
@@ -238,30 +239,6 @@ def forest(d, x, y):
     return routes
 
 
-def soil_card(theme):
-    d = Art(theme, 600, 340)
-    d.board(); d.title("SOIL + LIGHT", 46, 44, .40)
-    d.wire([(158, 160), (182, 160), (232, 210), (288, 210)], .02)
-    d.wire([(243, 146), (258, 146), (271, 159), (288, 159)], .06)
-    d.wire([(405, 185), (446, 185)], .36)
-    d.plant(62, 112); d.ldr(222, 146); d.chip(301, 139, 91, "ESP32"); d.chart(456, 128, 100, 112)
-    d.words("Plant sensor dashboard, now with a demo mode", 46, 304, 21, "start")
-    return d.out("Soil and light dashboard", "A soil probe in a plant pot and a light sensor feed an ESP32, which feeds a live chart.")
-
-
-def weather_card(theme):
-    d = Art(theme, 600, 340)
-    d.board(); d.title("LONDON WEATHER", 46, 44, .40)
-    d.wire([(108, 132), (128, 132), (170, 174), (180, 174)], .0); d.wire([(108, 190), (164, 190), (180, 174)], .03); d.wire([(108, 246), (128, 246), (180, 194), (180, 174)], .06)
-    routes = forest(d, 180, 135)
-    d.wire([(217, 240), (456, 240), (484, 212), (498, 212)], .52)
-    for i, r in enumerate(routes):
-        d.tree(226 + 90 * i, 135, r, .40 + .04 * i)
-    d.wind(56, 132); d.drop(60, 190); d.gauge(60, 246); d.thermometer(508, 112)
-    d.words("A year of data, simple models, one leak fixed", 46, 304, 21, "start")
-    return d.out("London weather", "Wind, humidity and pressure readings feed three small decision trees, which estimate a temperature.")
-
-
 def soil_diagram(theme):
     d = Art(theme, 1000, 250)
     d.wire([(136, 88), (160, 88), (212, 140), (298, 140)], .02)
@@ -289,10 +266,131 @@ def weather_diagram(theme):
     return d.out("What the model does", "Wind, humidity and pressure readings go into a Random Forest, which estimates the temperature at that time.")
 
 
+# ------------------------------------------------------------ profile panels
+SOFT = dict(dark="#6e7681", light="#8c959f")   # bars that are not the point of the chart
+QUIET = dict(dark="#9198a1", light="#59636e")  # secondary text
+
+# One simulated day from simulator.js in the dashboard repo (seed 7, a point every 30 minutes).
+SOIL = [34.5, 35.2, 35, 34, 32.6, 33.7, 32.4, 68.8, 67.2, 67.1, 64.7, 66.5, 65.5, 63.8, 63.1, 63, 62.6, 61, 61, 60.2, 59, 59.6, 58.3, 58, 56.8,
+        57.2, 57.3, 57.5, 55.8, 56.4, 56.8, 55.8, 55.1, 56.1, 54.2, 54.4, 53.8, 55.4, 69.6, 54.8, 54.5, 53.2, 53.3, 52.5, 51.9, 52.4, 52.5, 52.4, 51.7]
+LIGHT = [3.3, 11.1, 21.5, 26.3, 32.6, None, 48.4, 47.8, 55, 64.7, 62.3, 62.5, 63.9, 67.4, 68.2, 65.7, 66, 61.9, None, 53.1, 43.9, 37.8, 33, 26.8, 17.6,
+         12.3, 3, 4.3, 5, 3.6, 4.3, 4.3, 2.4, 3.4, 3.5, 4.4, 2.1, 5, 2.6, 4.6, 2.4, 3.6, 2.6, 2.6, 3.8, 4.6, 2.5, 2.6, 3.4]
+# Weekly mean temperature, from weather_london_cleaned.csv in the weather repo.
+TEMP = [3.4, 4.4, 7.1, 4.9, 7.1, 2.6, 6.1, 11.8, 7.0, 6.9, 9.1, 9.6, 13.4, 7.5, 7.9, 11.2, 11.0, 10.1, 14.0, 12.7, 12.6, 19.5, 19.7, 22.2, 15.5, 18.0,
+        19.0, 19.3, 25.6, 20.1, 18.0, 18.6, 19.1, 18.8, 17.0, 22.0, 18.9, 18.4, 16.4, 14.5, 14.2, 14.3, 13.8, 10.5, 11.4, 11.0, 7.9, 5.6, 6.5, 10.5, 6.6, 10.9]
+# Average error on the random 20% test split, from notebook 3 in the weather repo.
+ERRORS = [("Decision tree", 5.44), ("Always guess the average", 5.17), ("Linear regression", 4.63), ("KNN", 4.36), ("Random forest", 3.83)]
+
+
+class Panel(Art):
+    def __init__(self, theme, w, h):
+        super().__init__(theme, w, h)
+        self.css += (f".u{{fill:{QUIET[theme]};font-family:{FONT}}}.h{{stroke:{self.c['mute']};stroke-width:1}}"
+                     f".y{{stroke:{self.a};stroke-width:2.5}}.v{{fill:{SOFT[theme]}}}")
+        self.board()
+
+    def note(self, s, x, y, size=17, anchor="start"):
+        self.b.append(f'<text class="u" x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}">{s}</text>')
+
+    def series(self, values, x, y, w, h, lo, hi, ticks, xticks, loop=12):
+        """Line chart that draws itself once per loop. Missing values leave a gap."""
+        py_ = lambda v: round(y + h - (v - lo) / (hi - lo) * h, 1)
+        px_ = lambda i: round(x + i / (len(values) - 1) * w, 1)
+        for v in ticks:
+            self.b.append(f'<path class="h" d="M{x} {py_(v)}H{x + w}"/>')
+            self.note(f"{v}", x - 8, py_(v) + 6, 16, "end")
+        for i, s, anchor in xticks:
+            self.note(s, px_(i), y + h + 21, 16, anchor)
+        runs, cur = [], []
+        for i, v in enumerate(values):
+            if v is None:
+                runs.append(cur)
+                cur = []
+            else:
+                cur.append((px_(i), py_(v)))
+        for r in runs + [cur]:
+            k, L = self.k, sum(math.dist(p, q) for p, q in zip(r, r[1:]))
+            self.k += 1
+            a, b = (60 * (p[0] - x) / w for p in (r[0], r[-1]))
+            self.css += (f"@keyframes d{k}{{0%,{a:.1f}%{{stroke-dashoffset:{L + 4:.0f};opacity:1}}{b:.1f}%,95%{{stroke-dashoffset:0;opacity:1}}"
+                         f"99%{{stroke-dashoffset:0;opacity:0}}100%{{stroke-dashoffset:{L + 4:.0f};opacity:0}}}}")
+            self.b.append(f'<path class="y" opacity=".35" d="{poly(r)}"/>')  # the chart is never empty
+            self.b.append(f'<path class="y" style="stroke-dasharray:{L + 4:.0f};animation:d{k} {loop}s linear infinite" d="{poly(r)}"/>')
+        return px_, py_
+
+
+def soil_panel(theme):
+    d = Panel(theme, 840, 340)
+    d.wire([(136, 178), (160, 178), (210, 228), (246, 228)], .02)
+    d.wire([(203, 128), (216, 128), (232, 144), (232, 177), (246, 177)], .06)
+    d.wire([(363, 202), (398, 202)], .30)
+    d.plant(40, 130); d.ldr(182, 128); d.chip(259, 157, 91, "ESP32")
+    d.words("Soil moisture, %", 446, 48, 20, "start", 600)
+    d.series(SOIL, 446, 64, 350, 78, 0, 100, (0, 50, 100), ())
+    d.words("Light, %", 446, 184, 20, "start", 600)
+    d.series(LIGHT, 446, 200, 350, 78, 0, 100, (0, 50, 100), ((0, "6 am", "start"), (24, "6 pm", "middle"), (48, "6 am", "end")))
+    d.note("Simulated data", 40, 312)
+    return d.out("Soil and light dashboard", "A soil probe and a light sensor feed an ESP32. Two charts show one simulated day: "
+                 "soil moisture jumps when the plant is watered and then dries, and light rises and falls with the sun.")
+
+
+def weather_panel(theme):
+    d = Panel(theme, 840, 340)
+    d.words("London 2021, weekly mean °C", 66, 48, 20, "start", 600)
+    d.series(TEMP, 66, 70, 316, 200, 0, 30, (0, 10, 20, 30), ((0, "Jan", "start"), (26, "Jul", "middle"), (51, "Dec", "end")))
+    d.wire([(394, 120), (430, 120), (440, 130)], .30)
+    d.tree(444, 134, [(0, 0), (17, 40), (9, 80)], .52)
+    d.wire([(453, 222), (453, 238), (470, 255), (486, 255)], .62)
+    d.words("Average error, °C", 510, 48, 20, "start", 600)
+    for i, (name, v) in enumerate(ERRORS):
+        y, w = 78 + 46 * i, v / 6 * 250
+        best = v == min(e for _, e in ERRORS)
+        (d.words if best else d.note)(name, 510, y, 17, "start")
+        d.b.append(f'<path class="{"f" if best else "v"}" d="M510 {y + 8}h{w - 4:.1f}a4 4 0 0 1 4 4v2a4 4 0 0 1 -4 4H510z"/>')
+        d.words(f"{v:.2f}", round(510 + w + 9), y + 19, 17, "start", 700 if best else 500)
+    d.note("Shorter is better. Random 20% test split.", 510, 312, 16)
+    return d.out("London weather", "A line chart of weekly mean temperature in London through 2021, and bars of average error: "
+                 + ", ".join(f"{n.lower()} {v:.2f}" for n, v in ERRORS) + " degrees Celsius.")
+
+
+def tools_chip(theme):
+    d = Panel(theme, 840, 300)
+    left, right = ("ESP32", "FC-28 soil sensor", "LDR", "ThingSpeak"), ("Python + pandas", "scikit-learn", "JavaScript", "Chart.js")
+    X0, X1 = 318, 522
+    for i, y in enumerate((84, 130, 176, 222)):
+        d.wire([(250, y), (X0 - 4, y)], .04 + .06 * i); d.wire([(X1 + 4, y), (590, y)], .42 + .06 * i)
+        d.dot(250, y, 6); d.dot(590, y, 6)
+        d.words(left[i], 234, y + 7, 21, "end"); d.words(right[i], 606, y + 7, 21, "start")
+        d.note(str(i + 1), X0 + 12, y + 6, 15); d.note(str(8 - i), X1 - 12, y + 6, 15, "end")
+    d.line([(X0 + 14, 50), (400, 50), (408, 60), (432, 60), (440, 50), (X1, 50), (X1, 256), (X0, 256), (X0, 64), (X0 + 14, 50)])
+    d.title("IOT", 384, 96, .32); d.title("+", 406, 138, .32); d.title("ML", 392, 180, .32)
+    return d.out("Tools in these projects", "Drawn as a chip. Left pins: ESP32, FC-28 soil sensor, LDR, ThingSpeak. "
+                 "Right pins: Python and pandas, scikit-learn, JavaScript, Chart.js.")
+
+
+def button(label, width, main):
+    def draw(theme):
+        c, a, w = BASE[theme], ACCENT[theme], width
+        fill, ink = (a, "#0d1117" if theme == "dark" else "#ffffff") if main else ("none", c["ink"])
+        edge = poly([(12, 2), (w - 2, 2), (w - 2, 32), (w - 12, 42), (2, 42), (2, 12), (12, 2)]) + "z"
+        body = (f'<path d="{edge}" fill="{fill}" stroke="{a if main else c["mute"]}" stroke-width="2.5" stroke-linejoin="round"/>'
+                f'<circle cx="20" cy="22" r="4.5" fill="{ink if main else a}"/>'
+                f'<text x="34" y="27.5" font-family="{FONT}" font-size="16" font-weight="600" fill="{ink}">{label}</text>')
+        return svg(w, 44, "", body, label, f"Link: {label}")
+    return draw
+
+
+IMAGES = {
+    "banner": trace, "panel-soil": soil_panel, "panel-weather": weather_panel, "tools": tools_chip,
+    "button-live": button("Open live dashboard", 208, True), "button-results": button("View results", 146, True),
+    "button-code": button("View code", 130, False), "button-linkedin": button("LinkedIn", 118, False),
+    # used in the README of each project repo
+    "diagram-soil": soil_diagram, "diagram-weather": weather_diagram,
+}
+
 if __name__ == "__main__":
     here = Path(__file__).parent
-    for name, fn in (("banner", trace), ("card-soil", soil_card), ("card-weather", weather_card),
-                     ("diagram-soil", soil_diagram), ("diagram-weather", weather_diagram)):
+    for name, fn in IMAGES.items():
         for theme in BASE:
             data = fn(theme)
             (here / f"{name}-{theme}.svg").write_text(data, encoding="utf-8", newline="\n")
