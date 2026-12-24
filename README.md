@@ -2,7 +2,7 @@
 
 I'm an **MS by Research student in ECE at IIIT Hyderabad**, working on computer vision, sensor fusion and IoT. I build sensor hardware and the software that makes sense of its data. My BTech was in Industrial IoT.
 
-<a href="https://www.linkedin.com/in/sagarkatakwar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-linkedin-dark.svg"><img src="assets/button-linkedin-light.svg" height="40" alt="LinkedIn"></picture></a>
+<a href="https://sagarkatakwar.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-portfolio-dark.svg"><img src="assets/button-portfolio-light.svg" height="40" alt="Portfolio"></picture></a> <a href="https://www.linkedin.com/in/sagarkatakwar"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-linkedin-dark.svg"><img src="assets/button-linkedin-light.svg" height="40" alt="LinkedIn"></picture></a>
 
 ## Research
 
