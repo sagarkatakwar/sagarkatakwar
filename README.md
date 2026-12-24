@@ -16,11 +16,11 @@ An ESP32 plant sensor with a web dashboard that warns about overwatering and too
 
 ### London weather models
 
-<a href="https://github.com/sagarkatakwar/datadynamos/blob/main/notebooks/03_predict_temperature.ipynb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-weather-dark.svg"><img src="assets/panel-weather-light.svg" width="100%" alt="Weekly mean temperature in London through 2021, and the average error of five models. Random forest is lowest at 3.83 degrees."></picture></a>
+<a href="https://sagarkatakwar.github.io/datadynamos/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/panel-weather-dark.svg"><img src="assets/panel-weather-light.svg" width="100%" alt="Weekly mean temperature in London through 2021, and the average error of five models. Random forest is lowest at 3.83 degrees."></picture></a>
 
-A year of scraped weather data, and four models that estimate temperature from it. The first version leaked the answer into the inputs. With that fixed, the best model is off by about 4 °C, and it does worse than guessing the average on weeks it hasn't seen.
+A year of scraped weather data, and four models that estimate temperature from it. The first version leaked the answer into the inputs. With that fixed, the best model is off by about 4 °C, and on weeks it hasn't seen it barely beats guessing the average.
 
-<a href="https://github.com/sagarkatakwar/datadynamos/blob/main/notebooks/03_predict_temperature.ipynb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-results-dark.svg"><img src="assets/button-results-light.svg" height="40" alt="View results"></picture></a> <a href="https://github.com/sagarkatakwar/datadynamos"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-code-dark.svg"><img src="assets/button-code-light.svg" height="40" alt="View code"></picture></a>
+<a href="https://sagarkatakwar.github.io/datadynamos/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-results-dark.svg"><img src="assets/button-results-light.svg" height="40" alt="View results"></picture></a> <a href="https://github.com/sagarkatakwar/datadynamos"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-code-dark.svg"><img src="assets/button-code-light.svg" height="40" alt="View code"></picture></a>
 
 Both were hackathon projects with my team, Data Dynamos, in 2025.
 
