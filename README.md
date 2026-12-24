@@ -6,7 +6,7 @@ I'm doing my **MS by Research in ECE at IIIT Hyderabad**. My BTech was in Indust
 
 ## Research
 
-At SPCRC, IIIT Hyderabad, since interning there in 2024.
+I started at SPCRC, IIIT Hyderabad as a research intern in 2024, and I'm now an MS student there.
 
 - **Camera-based microclimate monitoring:** edge AI with sensor fusion. Patent filed.
 - **Digital twin for water motors:** PCB-based sensor nodes for predictive maintenance.
